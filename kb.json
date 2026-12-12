@@ -1,0 +1,31 @@
+{
+  "rules": [
+    { "id": "R01", "if": ["coercion_high"], "cf": 0.5, "priority": 1, "why": "Strong urgency/coercion language" },
+    { "id": "R02", "if": ["coercion_medium"], "cf": 0.2, "priority": 1, "why": "Some urgency language" },
+    { "id": "R03", "if": ["sender_personal", "has_mpesa_code"], "cf": 0.4, "priority": 2, "why": "Transaction code sent from a personal number, not M-Pesa" },
+    { "id": "R04", "if": ["mentions_reverse", "has_phone"], "cf": 0.6, "priority": 3, "why": "Asks for a reversal and gives a call-back number" },
+    { "id": "R05", "if": ["mentions_reverse", "sender_personal"], "cf": 0.5, "priority": 3, "why": "Reversal request from a personal number" },
+    { "id": "R06", "if": ["asks_pin"], "cf": 0.7, "priority": 4, "why": "Asks you to send your PIN" },
+    { "id": "R07", "if": ["mentions_prize", "has_url"], "cf": 0.6, "priority": 3, "why": "Prize message with a link" },
+    { "id": "R08", "if": ["mentions_blocked", "has_ussd"], "cf": 0.5, "priority": 3, "why": "Account blocked, with a USSD code to dial" },
+    { "id": "R09", "if": ["sender_shortcode", "has_mpesa_code", "!has_url"], "cf": -0.7, "priority": 2, "why": "Official sender, transaction code, no link" },
+    { "id": "R10", "if": ["sender_personal", "has_paybill"], "cf": 0.4, "priority": 2, "why": "Paybill request from a personal number" },
+
+    { "id": "R11", "if": ["mentions_prize", "sender_personal"], "cf": 0.5, "priority": 3, "why": "Prize message from a personal number" },
+    { "id": "R12", "if": ["mentions_prize", "mentions_send", "has_amount"], "cf": 0.4, "priority": 3, "why": "Prize amount plus a request to send something" },
+    { "id": "R13", "if": ["mentions_blocked", "has_phone"], "cf": 0.5, "priority": 3, "why": "Blocked account with a call-back number" },
+    { "id": "R14", "if": ["mentions_blocked", "sender_personal"], "cf": 0.5, "priority": 3, "why": "Account-blocked warning from a personal number" },
+    { "id": "R15", "if": ["asks_pin", "sender_personal"], "cf": 0.3, "priority": 4, "why": "PIN request from a personal number" },
+    { "id": "R16", "if": ["has_url", "sender_personal"], "cf": 0.3, "priority": 2, "why": "Link sent from a personal number" },
+    { "id": "R17", "if": ["has_url", "coercion_high"], "cf": 0.4, "priority": 3, "why": "Link combined with strong urgency" },
+    { "id": "R18", "if": ["has_ussd", "sender_personal"], "cf": 0.4, "priority": 2, "why": "USSD code requested by a personal number" },
+    { "id": "R19", "if": ["has_till", "sender_personal"], "cf": 0.4, "priority": 2, "why": "Till number requested by a personal number" },
+    { "id": "R20", "if": ["mentions_secret", "mentions_send"], "cf": 0.4, "priority": 3, "why": "Asks you to send something secret" },
+    { "id": "R21", "if": ["mentions_call", "has_phone", "coercion_medium"], "cf": 0.3, "priority": 2, "why": "Call-back request with urgency" },
+    { "id": "R22", "if": ["mentions_money", "mentions_send", "sender_personal"], "cf": 0.3, "priority": 2, "why": "Asks you to send money, from a personal number" },
+    { "id": "R23", "if": ["sender_shortcode", "has_confirmed", "has_amount", "!has_url", "!has_phone"], "cf": -0.5, "priority": 2, "why": "Official-style confirmation with no link or number" },
+    { "id": "R24", "if": ["has_balance", "sender_shortcode"], "cf": -0.3, "priority": 2, "why": "Balance statement from an official sender" },
+    { "id": "R25", "if": ["has_mpesa_code", "has_amount", "mentions_reverse"], "cf": 0.5, "priority": 3, "why": "Fake transaction details with a reversal request" },
+    { "id": "R26", "if": ["has_phone", "has_url"], "cf": 0.3, "priority": 2, "why": "Both a phone number and a link in one SMS" }
+  ]
+}

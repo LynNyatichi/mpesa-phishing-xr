@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>M-Pesa SMS Security Operations Center</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="aframe-components.js"></script>
+  <style>
+    #console {
+      position: fixed; left: 10px; bottom: 10px; z-index: 9999;
+      background: rgba(10,14,24,0.9); color: #fff; padding: 10px;
+      border-radius: 8px; width: 460px; font-family: sans-serif; font-size: 13px;
+    }
+    #console input, #console textarea { width: 100%; box-sizing: border-box; margin: 4px 0; padding: 6px; }
+    #console button { margin: 2px; padding: 5px 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <a-scene vr-mode-ui="enabled: false">
+    <a-sky color="#10131a"></a-sky>
+    <a-plane rotation="-90 0 0" width="30" height="30" color="#1b2030"></a-plane>
+
+    <!-- Camera: drag the mouse to look around -->
+    <a-entity camera look-controls position="0 1.6 0"></a-entity>
+
+    <!-- Phone / message prism -->
+    <a-box sms-phone position="-3.2 1.6 -4" width="1.1" height="2" depth="0.12" color="#37474f"></a-box>
+
+    <!-- Threat gauge -->
+    <a-text value="THREAT" position="-1.9 3.4 -3" align="center" color="#ffffff" width="3"></a-text>
+    <a-entity threat-gauge position="-1.9 0.4 -3"></a-entity>
+
+    <!-- Token board -->
+    <a-text value="TOKEN BOARD (crimson = suspicious)" position="0.2 3.5 -4" align="center" color="#ffffff" width="5"></a-text>
+    <a-entity token-board position="-1.1 3.0 -4"></a-entity>
+
+    <!-- XAI HUD -->
+    <a-entity position="4.1 2.2 -4">
+      <a-plane width="3.6" height="3.8" color="#0b1020" opacity="0.88"></a-plane>
+      <a-entity xai-hud position="-1.7 1.8 0.02"></a-entity>
+    </a-entity>
+  </a-scene>
+
+  <!-- Input console (normal HTML on top of the 3D scene) -->
+  <div id="console">
+    <div>Sender (number or name):</div>
+    <input id="sender" value="0722 111 222">
+    <div>SMS text:</div>
+    <textarea id="sms" rows="3">Paste or type an SMS here</textarea>
+    <button id="analyze">Analyze</button>
+    <div id="presets"></div>
+  </div>
+
+  <script src="NLPEngine.js"></script>
+  <script src="InferenceEngine.js"></script>
+    <script src="tests.js"></script>
+  <script>
+    const PRESETS = [
+      { label: "Scam: reversal", sender: "0722 111 222",
+        text: "URGENT: Umetumiwa Ksh 5,000 by mistake. Reverse immediately, tuma to 0712 345 678 or paybill 247247. Code QGH7K2L9MN. Dial *334#" },
+      { label: "Scam: prize", sender: "0733 444 555",
+        text: "Umeshinda zawadi ya Ksh 100,000! Send your PIN to claim at http://mpesa-prize.xyz now" },
+      { label: "Scam: blocked", sender: "0711 000 111",
+        text: "Your M-Pesa account is blocked. Dial *234*1# immediately to restore." },
+      { label: "Genuine: received", sender: "MPESA",
+        text: "QGH7K2L9MN Confirmed. You have received Ksh500 from JOHN KAMAU" }
+    ];
+
+    const senderEl = document.getElementById("sender");
+    const smsEl = document.getElementById("sms");
+    const scene = document.querySelector("a-scene");
+
+    function run(sender, text) {
+      const analysis = NLPEngine.analyze(text);
+      const result = InferenceEngine.infer(analysis, sender);
+      scene.emit("sms-result", { sender: sender, text: text, analysis: analysis, result: result });
+    }
+
+    document.getElementById("analyze").onclick = function () { run(senderEl.value, smsEl.value); };
+
+    PRESETS.forEach(function (p) {
+      const b = document.createElement("button");
+      b.textContent = p.label;
+      b.onclick = function () { senderEl.value = p.sender; smsEl.value = p.text; run(p.sender, p.text); };
+      document.getElementById("presets").appendChild(b);
+    });
+
+    InferenceEngine.load().then(function (n) { console.log(n + " rules loaded"); });
+  </script>
+</body>
+</html>
