@@ -16,28 +16,56 @@
   </style>
 </head>
 <body>
-  <a-scene vr-mode-ui="enabled: false">
-    <a-sky color="#10131a"></a-sky>
-    <a-plane rotation="-90 0 0" width="30" height="30" color="#1b2030"></a-plane>
+  <a-scene vr-mode-ui="enabled: false" background="color: #070a14"
+           fog="type: linear; color: #070a14; near: 8; far: 50">
+
+    <a-entity starfield></a-entity>
+
+    <!-- Lights (the point light changes color with the verdict) -->
+    <a-light type="ambient" color="#8fa3c7" intensity="0.7"></a-light>
+    <a-light type="point" position="-1.5 3.5 -1.5" intensity="1.2" distance="30" color="#00e5ff" verdict-glow></a-light>
+
+    <!-- Glowing grid floor -->
+    <a-plane rotation="-90 0 0" position="0 -0.02 0" width="60" height="60" color="#080c18"></a-plane>
+    <a-entity rotation="-90 0 0"
+              geometry="primitive: plane; width: 60; height: 60; segmentsWidth: 60; segmentsHeight: 60"
+              material="shader: flat; wireframe: true; color: #00e5ff; opacity: 0.35; transparent: true"
+              verdict-glow></a-entity>
 
     <!-- Camera: drag the mouse to look around -->
-    <a-entity camera look-controls position="0 1.6 0"></a-entity>
+    <a-entity camera look-controls position="0 2 0"></a-entity>
 
-    <!-- Phone / message prism -->
-    <a-box sms-phone position="-3.2 1.6 -4" width="1.1" height="2" depth="0.12" color="#37474f"></a-box>
+    <!-- Verdict banner -->
+    <a-entity verdict-banner position="0.3 4.9 -4"></a-entity>
+
+    <!-- Rule chain -->
+    <a-text value="RULE CHAIN (fired rules)" position="0.3 4.45 -4" align="center" color="#80deea" width="5"></a-text>
+    <a-entity rule-orbs position="0.3 4.0 -4"></a-entity>
+
+    <!-- Floating phone -->
+    <a-box sms-phone position="-3.2 1.9 -4" width="1.1" height="2" depth="0.12" color="#37474f"
+           animation="property: position; from: -3.2 1.8 -4; to: -3.2 2.1 -4; dir: alternate; loop: true; dur: 2500; easing: easeInOutSine"
+           animation__rot="property: rotation; from: 0 -10 0; to: 0 10 0; dir: alternate; loop: true; dur: 5000; easing: easeInOutSine"></a-box>
+    <a-text value="INCOMING SMS" position="-3.2 0.5 -4" align="center" color="#80deea" width="4"></a-text>
 
     <!-- Threat gauge -->
-    <a-text value="THREAT" position="-1.9 3.4 -3" align="center" color="#ffffff" width="3"></a-text>
+    <a-text value="THREAT" position="-1.9 3.5 -3" align="center" color="#ffffff" width="3"></a-text>
     <a-entity threat-gauge position="-1.9 0.4 -3"></a-entity>
 
     <!-- Token board -->
-    <a-text value="TOKEN BOARD (crimson = suspicious)" position="0.2 3.5 -4" align="center" color="#ffffff" width="5"></a-text>
+    <a-text value="TOKEN BOARD  (crimson = suspicious)" position="0.33 3.4 -4" align="center" color="#80deea" width="5"></a-text>
     <a-entity token-board position="-1.1 3.0 -4"></a-entity>
 
+    <!-- Entity chips -->
+    <a-text value="ENTITIES FOUND (NER)" position="0.33 1.5 -4" align="center" color="#80deea" width="4"></a-text>
+    <a-entity entity-chips position="-1.1 1.1 -4"></a-entity>
+
     <!-- XAI HUD -->
-    <a-entity position="4.1 2.2 -4">
-      <a-plane width="3.6" height="3.8" color="#0b1020" opacity="0.88"></a-plane>
-      <a-entity xai-hud position="-1.7 1.8 0.02"></a-entity>
+    <a-entity position="4.1 2.3 -4">
+      <a-plane width="3.75" height="3.95" color="#00e5ff" opacity="0.5" position="0 0 -0.01" verdict-glow></a-plane>
+      <a-plane width="3.6" height="3.8" color="#0b1020" opacity="0.92"></a-plane>
+      <a-text value="XAI REASONING PANEL" position="0 1.7 0.02" align="center" color="#80deea" width="3.2"></a-text>
+      <a-entity xai-hud position="-1.7 1.4 0.02"></a-entity>
     </a-entity>
   </a-scene>
 
@@ -53,7 +81,7 @@
 
   <script src="NLPEngine.js"></script>
   <script src="InferenceEngine.js"></script>
-    <script src="tests.js"></script>
+  <script src="tests.js"></script>
   <script>
     const PRESETS = [
       { label: "Scam: reversal", sender: "0722 111 222",
